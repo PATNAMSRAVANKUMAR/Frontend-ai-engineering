@@ -1,0 +1,34 @@
+---
+description: Frontend AI Engineering project development rules
+alwaysApply: true
+---
+
+# Frontend AI Engineering - Project Rules
+
+## Code Quality
+- Write clean, readable, and maintainable code.
+- Follow consistent naming conventions.
+- Avoid unnecessary code duplication.
+- Use reusable components.
+
+## Frontend Development
+- Build responsive user interfaces.
+- Follow modern frontend development practices.
+- Maintain a consistent design.
+- Write accessible HTML and UI components.
+
+## AI-Assisted Development
+- Explain important code changes.
+- Review existing code before modifying it.
+- Avoid unnecessary dependencies.
+- Ask before making major architectural changes.
+
+## Security
+- Never expose API keys or secrets.
+- Store sensitive configuration in environment variables.
+- Never commit .env files.
+
+## Git
+- Follow Conventional Commits format.
+- Write meaningful commit messages.
+- Keep changes organized and focused.
