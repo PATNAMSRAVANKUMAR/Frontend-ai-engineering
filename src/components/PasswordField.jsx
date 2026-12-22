@@ -50,7 +50,7 @@ function PasswordField({
           className="password-toggle-button"
           onClick={onToggleVisibility}
           disabled={disabled}
-          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          aria-label="Password visibility"
           aria-pressed={showPassword}
           aria-controls={id}
         >
@@ -131,17 +131,26 @@ function PasswordField({
               <span aria-hidden="true">
                 {strength.checks.minLength ? '✓' : '○'}
               </span>
+              <span className="sr-only">
+                {strength.checks.minLength ? 'Met: ' : 'Not met: '}
+              </span>
               At least 8 characters
             </li>
             <li className={strength.checks.hasLetter ? 'is-met' : ''}>
               <span aria-hidden="true">
                 {strength.checks.hasLetter ? '✓' : '○'}
               </span>
+              <span className="sr-only">
+                {strength.checks.hasLetter ? 'Met: ' : 'Not met: '}
+              </span>
               At least one letter
             </li>
             <li className={strength.checks.hasNumber ? 'is-met' : ''}>
               <span aria-hidden="true">
                 {strength.checks.hasNumber ? '✓' : '○'}
+              </span>
+              <span className="sr-only">
+                {strength.checks.hasNumber ? 'Met: ' : 'Not met: '}
               </span>
               At least one number
             </li>

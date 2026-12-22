@@ -150,16 +150,53 @@ describe('UserSettingsForm', () => {
       const user = userEvent.setup()
       render(<UserSettingsForm saveDelayMs={0} />)
 
-      const { fullName, email, saveButton } = getFormElements()
+      const { fullName, email, productUpdates, saveButton } = getFormElements()
 
       await user.type(fullName, '   ')
       await user.type(email, '   ')
+      await user.click(productUpdates)
       await user.click(saveButton)
 
       expect(screen.getByText('Full name is required.')).toBeInTheDocument()
       expect(
         screen.getByText('Email address is required.'),
       ).toBeInTheDocument()
+      expect(fullName).toHaveFocus()
+    })
+
+    it('ignores leading or trailing spaces when normalized values match saved settings, and still validates cleared whitespace-only required fields', async () => {
+      const user = userEvent.setup()
+      window.localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        JSON.stringify({
+          fullName: 'Jordan Lee',
+          email: 'jordan@example.com',
+          notifications: {
+            emailNotifications: true,
+            productUpdates: false,
+            securityAlerts: true,
+          },
+        }),
+      )
+
+      render(<UserSettingsForm saveDelayMs={0} />)
+
+      const { fullName, email, saveButton } = getFormElements()
+
+      await user.type(fullName, ' ')
+      await user.clear(email)
+      await user.type(email, '  jordan@example.com  ')
+
+      expect(saveButton).toBeDisabled()
+      expect(screen.getByText('All changes saved')).toBeInTheDocument()
+
+      await user.clear(fullName)
+      await user.type(fullName, '   ')
+      expect(saveButton).toBeEnabled()
+
+      await user.click(saveButton)
+
+      expect(screen.getByText('Full name is required.')).toBeInTheDocument()
       expect(fullName).toHaveFocus()
     })
 
@@ -183,12 +220,14 @@ describe('UserSettingsForm', () => {
   })
 
   describe('password visibility, validation, and strength', () => {
-    it('toggles password visibility with accessible button attributes', async () => {
+    it('toggles password visibility while keeping a stable accessible name and updating aria-pressed', async () => {
       const user = userEvent.setup()
       render(<UserSettingsForm saveDelayMs={0} />)
 
       const { password } = getFormElements()
-      const toggleBtn = screen.getByRole('button', { name: /show password/i })
+      const toggleBtn = screen.getByRole('button', {
+        name: 'Password visibility',
+      })
 
       expect(password).toHaveAttribute('type', 'password')
       expect(toggleBtn).toHaveAttribute('aria-pressed', 'false')
@@ -196,12 +235,13 @@ describe('UserSettingsForm', () => {
       await user.click(toggleBtn)
 
       expect(password).toHaveAttribute('type', 'text')
-      expect(
-        screen.getByRole('button', { name: /hide password/i }),
-      ).toHaveAttribute('aria-pressed', 'true')
+      expect(toggleBtn).toHaveAccessibleName('Password visibility')
+      expect(toggleBtn).toHaveAttribute('aria-pressed', 'true')
 
-      await user.click(screen.getByRole('button', { name: /hide password/i }))
+      await user.click(toggleBtn)
       expect(password).toHaveAttribute('type', 'password')
+      expect(toggleBtn).toHaveAccessibleName('Password visibility')
+      expect(toggleBtn).toHaveAttribute('aria-pressed', 'false')
     })
 
     it('rejects whitespace-only password and focuses password field', async () => {
@@ -288,6 +328,42 @@ describe('UserSettingsForm', () => {
         screen.getByRole('progressbar', { name: /password strength/i }),
       ).toHaveAttribute('aria-valuetext', 'Strong')
     })
+
+    it.each(['Ab1!', 'aaaaaaaaaaaa!', '123456789012!'])(
+      'rates invalid password %s as Weak when length, letter, or number requirements fail',
+      async (invalidPassword) => {
+        const user = userEvent.setup()
+        render(<UserSettingsForm saveDelayMs={0} />)
+
+        const { password } = getFormElements()
+        await user.type(password, invalidPassword)
+
+        expect(
+          screen.getByRole('progressbar', { name: /password strength/i }),
+        ).toHaveAttribute('aria-valuetext', 'Weak')
+      },
+    )
+
+    it('announces met and not met status for each password requirement', async () => {
+      const user = userEvent.setup()
+      render(<UserSettingsForm saveDelayMs={0} />)
+
+      const { password } = getFormElements()
+      await user.type(password, 'abcdefgh')
+
+      let items = screen.getAllByRole('listitem')
+      expect(items[0]).toHaveTextContent('Met: At least 8 characters')
+      expect(items[1]).toHaveTextContent('Met: At least one letter')
+      expect(items[2]).toHaveTextContent('Not met: At least one number')
+
+      await user.clear(password)
+      await user.type(password, 'Secret12')
+
+      items = screen.getAllByRole('listitem')
+      expect(items[0]).toHaveTextContent('Met: At least 8 characters')
+      expect(items[1]).toHaveTextContent('Met: At least one letter')
+      expect(items[2]).toHaveTextContent('Met: At least one number')
+    })
   })
 
   describe('notification preferences and keyboard interaction', () => {
@@ -343,7 +419,9 @@ describe('UserSettingsForm', () => {
       await user.type(fullName, '  Morgan Ellis  ')
       await user.type(email, '  morgan@example.com  ')
       await user.type(password, 'SuperSecret99')
-      await user.click(screen.getByRole('button', { name: /show password/i }))
+      await user.click(
+        screen.getByRole('button', { name: 'Password visibility' }),
+      )
       await user.click(productUpdates)
 
       await user.click(saveButton)
@@ -510,7 +588,9 @@ describe('UserSettingsForm', () => {
       await user.clear(email)
       await user.type(email, 'bad-email')
       await user.type(password, 'TempPass1')
-      await user.click(screen.getByRole('button', { name: /show password/i }))
+      await user.click(
+        screen.getByRole('button', { name: 'Password visibility' }),
+      )
       await user.click(emailNotifications)
       await user.click(productUpdates)
       await user.click(saveButton)

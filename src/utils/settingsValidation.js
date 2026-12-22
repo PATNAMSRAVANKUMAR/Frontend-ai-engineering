@@ -28,7 +28,12 @@ export function getPasswordStrength(password) {
 
   const checks = getPasswordRequirements(password)
 
-  if (password.trim().length === 0) {
+  if (
+    password.trim().length === 0 ||
+    !checks.minLength ||
+    !checks.hasLetter ||
+    !checks.hasNumber
+  ) {
     return {
       score: 1,
       maxScore: 4,
@@ -43,13 +48,11 @@ export function getPasswordStrength(password) {
   const hasSpecial = SPECIAL_CHAR_PATTERN.test(password)
   const hasLongLength = password.length >= 12
 
-  let score = 0
-  if (checks.minLength) score += 1
-  if (checks.hasLetter && checks.hasNumber) score += 1
+  let score = 2
   if (hasMixedCase || hasLongLength) score += 1
   if (hasSpecial) score += 1
 
-  const clampedScore = Math.max(1, Math.min(4, score))
+  const clampedScore = Math.min(4, score)
   const tiers = {
     1: { label: 'Weak', level: 'weak' },
     2: { label: 'Fair', level: 'fair' },
@@ -131,7 +134,10 @@ export function hasUnsavedChanges(current, saved, password = '') {
     return true
   }
 
-  if (current.fullName !== saved.fullName || current.email !== saved.email) {
+  if (
+    current.fullName.trim() !== saved.fullName.trim() ||
+    current.email.trim() !== saved.email.trim()
+  ) {
     return true
   }
 
