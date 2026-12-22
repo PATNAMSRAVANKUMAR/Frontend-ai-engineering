@@ -1,11 +1,21 @@
 import { render, screen } from '@testing-library/react'
-import { describe, it, expect } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('App', () => {
-  it('renders the application', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it('renders the User Settings heading and form inside main landmark', () => {
     render(<App />)
 
-    expect(document.body).toBeTruthy()
+    expect(screen.getByRole('main')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'User Settings', level: 1 }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText(/full name/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/email address/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/new password/i)).toBeInTheDocument()
   })
 })
