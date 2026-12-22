@@ -32,3 +32,11 @@ alwaysApply: true
 - Follow Conventional Commits format.
 - Write meaningful commit messages.
 - Keep changes organized and focused.
+
+## Project-Specific Testable Rules
+
+1. **Form accessibility:** Every form input must have an associated accessible label. Invalid inputs must use `aria-invalid="true"` and reference their error message with `aria-describedby`. Add or maintain tests for these attributes.
+2. **Password security:** Passwords and other secrets must never be stored in `localStorage`, `sessionStorage`, or persisted settings objects. Add tests verifying that passwords are absent from storage after both successful and failed save attempts.
+3. **Validation and strength consistency:** A password that fails any required validation rule must never receive a strength rating above Weak. Add tests for minimum-length, missing-letter, missing-number, and whitespace-only cases.
+4. **Form testing:** Every new or significantly changed form must include React Testing Library tests for valid submission, invalid input, keyboard accessibility, and relevant persistence or error behavior.
+5. **Dirty-state consistency:** Dirty-state comparison must use the same normalization rules as saving. Values that normalize to the existing saved values must not enable a no-op save. Add regression tests.
