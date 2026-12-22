@@ -15,9 +15,31 @@ Planned work covers:
 - Accessible HTML and interaction patterns
 - Responsible use of AI-assisted development inside a defined set of project rules
 
+## Capstone Objectives
+
+The finished project should show that AI assistance was used under engineering constraints, not as a substitute for them. Success means the repository can demonstrate all of the following:
+
+1. A responsive interface built from reusable components.
+2. Accessible markup and interaction patterns that follow the project rules.
+3. A reviewable Git history: [Conventional Commits](https://www.conventionalcommits.org/), focused changes, and explanations of important decisions.
+4. No secrets in source control. Private configuration stays in environment variables.
+
 ## Current Status
 
 The repository is in its setup phase. It includes documentation, license, ignore rules, and Cursor project rules. Application source has not been added yet.
+
+Next work is the first interface feature, written against the rules in `.cursor/rules/project-rules.mdc`.
+
+## AI-Assisted Workflow
+
+AI edits in this repository follow `.cursor/rules/project-rules.mdc`. Each change is expected to move through this sequence:
+
+1. Read the existing files and the project rules before editing.
+2. Keep the change small and tied to one purpose.
+3. Prefer reusable components, and avoid a new dependency unless the feature needs it.
+4. Explain important decisions in the work summary or the commit message.
+5. Keep API keys and other secrets out of the repository.
+6. Pause and confirm the direction before a major architectural change.
 
 ## Technologies
 
@@ -33,7 +55,7 @@ The repository is in its setup phase. It includes documentation, license, ignore
 ## Project Structure
 
 ```text
-frontend-ai-engineering/
+Frontend-ai-engineering/
 ├── README.md
 ├── LICENSE
 ├── .gitignore
@@ -51,13 +73,13 @@ frontend-ai-engineering/
 
 ## Getting Started
 
-**Prerequisites**
+### Prerequisites
 
 - Git
 - [Cursor](https://cursor.com)
 - Node.js, when a feature needs a local toolchain
 
-**Setup**
+### Setup
 
 1. Clone this repository.
 2. Open the project folder in Cursor.
